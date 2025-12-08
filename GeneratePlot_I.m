@@ -1,5 +1,5 @@
 %% Load both sheets from the Excel file
-filePath = "E:\Partha\data\SkewAnalysis\RapidGrowthTime.xlsx";
+filePath = "E:\Partha\data\SkewAnalysis\GrowthTime.xlsx";
 
 T_disparity = readtable(filePath, 'Sheet', 'Disparity');
 T_data      = readtable(filePath, 'Sheet', 'Data');
@@ -64,7 +64,7 @@ yfit2 = coeffs2(1) + coeffs2(2) * xfit;
 plot(xfit, yfit2, 'Color', [0.5 0.5 0.5], 'LineWidth', 2);
 [r2,n2,p2] = getStats(T.log_Length(rows2), T.log_doubling_h(rows2));
 
-% 3. FL only
+% 3. FL only  
 rows3 = strcmp(T.Lifestyle,'Free_living');
 mdl3 = fitlm(T.log_Length(rows3), T.log_doubling_h(rows3));
 coeffs3 = mdl3.Coefficients.Estimate;
@@ -72,16 +72,44 @@ yfit3 = coeffs3(1) + coeffs3(2) * xfit;
 plot(xfit, yfit3, 'Color', colorMap('Free_living'), 'LineWidth', 2);
 [r3,n3,p3] = getStats(T.log_Length(rows3), T.log_doubling_h(rows3));
 
-xlabel('log_{10}(Genome size)','FontName','Times New Roman','FontSize',12);
-ylabel('log_{10}(Doubling time)','FontName','Times New Roman','FontSize',12);
+xlabel('log_{10}(Genome size (in bp))','FontName','Times New Roman','FontSize',12);
+ylabel('log_{10}(Doubling time (in hr))','FontName','Times New Roman','FontSize',12);
 legend(cats, 'Location','best');
 
-% Add table of stats
-rTable = { 'All (HD+OI+FL)', r1, n1, p1; ...
-           'HD+FL', r2, n2, p2; ...
-           'FL only', r3, n3, p3 };
-annotation('textbox',[0.65 0.15 0.25 0.25], ...
-    'String',evalc('disp(rTable)'), 'FitBoxToText','on');
+% Add formatted stats table
+R2_1 =  r1^2;
+R2_2 =  r2^2;
+R2_3 =  r3^2;
+
+ci1 = coefCI(mdl1); slopeCI1 = ci1(2,:);
+ci2 = coefCI(mdl2); slopeCI2 = ci2(2,:);
+ci3 = coefCI(mdl3); slopeCI3 = ci3(2,:);
+
+row1_ci = slopeCI1(2) - coeffs1(2);
+row2_ci = slopeCI2(2) - coeffs2(2);
+row3_ci = slopeCI3(2) - coeffs3(2);
+
+
+header = sprintf('Group           n     R^{2}    p-val     slope ±CI');
+sep    = '-------------------------------------------------';
+row1 = sprintf('All (HD+OI+FL)  %3d   %.2f   %.1e   %.2f ±%.2f', n1, R2_1, p1, coeffs1(2), row1_ci);
+row2 = sprintf('HD+FL           %3d   %.2f   %.1e   %.2f ±%.2f', n2, R2_2, p2, coeffs2(2), row2_ci);
+row3 = sprintf('FL only         %3d   %.2f   %.1e   %.2f ±%.2f', n3, R2_3, p3, coeffs3(2), row3_ci);
+
+tableLines = {header; sep; row1; row2; row3};
+
+annotation('textbox', [0.25 0.15 0.35 0.2], ...
+    'String', tableLines, ...
+    'FontName', 'Courier New', ...
+    'FontSize', 9, ...
+    'EdgeColor', 'none', ...
+    'BackgroundColor', 'none', ...
+    'Interpreter', 'tex', ...
+    'HorizontalAlignment', 'left', ...
+    'VerticalAlignment', 'top', ...
+    'FitBoxToText', 'on',...
+    'VerticalAlignment', 'top', ...
+    'FitBoxToText', 'on');
 
 %% === 7. Repeat for maxLR vs Doubling time ===
 figure; hold on; grid on;
@@ -113,13 +141,41 @@ yfit3 = coeffs3(1) + coeffs3(2) * xfit;
 plot(xfit, yfit3, 'Color', colorMap('Free_living'), 'LineWidth', 2);
 [r3,n3,p3] = getStats(T.log_maxLR(rows3), T.log_doubling_h(rows3));
 
-xlabel('log_{10}(Longest replichore length)','FontName','Times New Roman','FontSize',12);
-ylabel('log_{10}(Doubling time)','FontName','Times New Roman','FontSize',12);
+xlabel('log_{10}(Longest replichore length (in bp))','FontName','Times New Roman','FontSize',12);
+ylabel('log_{10}(Doubling time (in hr))','FontName','Times New Roman','FontSize',12);
 legend(cats, 'Location','best');
 
-% Add table of stats
-rTable = { 'All (HD+OI+FL)', r1, n1, p1; ...
-           'HD+FL', r2, n2, p2; ...
-           'FL only', r3, n3, p3 };
-annotation('textbox',[0.65 0.15 0.25 0.25], ...
-    'String',evalc('disp(rTable)'), 'FitBoxToText','on');
+% Add formatted stats table
+R2_1 =  r1^2;
+R2_2 =  r2^2;
+R2_3 =  r3^2;
+
+ci1 = coefCI(mdl1); slopeCI1 = ci1(2,:);
+ci2 = coefCI(mdl2); slopeCI2 = ci2(2,:);
+ci3 = coefCI(mdl3); slopeCI3 = ci3(2,:);
+
+row1_ci = slopeCI1(2) - coeffs1(2);
+row2_ci = slopeCI2(2) - coeffs2(2);
+row3_ci = slopeCI3(2) - coeffs3(2);
+
+
+header = sprintf('Group           n     R^2    p-val     slope ±CI');
+sep    = '-------------------------------------------------';
+row1 = sprintf('All (HD+OI+FL)  %3d   %.2f   %.1e   %.2f ±%.2f', n1, R2_1, p1, coeffs1(2), row1_ci);
+row2 = sprintf('HD+FL           %3d   %.2f   %.1e   %.2f ±%.2f', n2, R2_2, p2, coeffs2(2), row2_ci);
+row3 = sprintf('FL only         %3d   %.2f   %.1e   %.2f ±%.2f', n3, R2_3, p3, coeffs3(2), row3_ci);
+
+tableLines = {header; sep; row1; row2; row3};
+
+annotation('textbox', [0.25 0.15 0.35 0.2], ...
+    'String', tableLines, ...
+    'FontName', 'Courier New', ...
+    'FontSize', 9, ...
+    'EdgeColor', 'none', ...
+    'BackgroundColor', 'none', ...
+    'Interpreter', 'tex', ...
+    'HorizontalAlignment', 'left', ...
+    'VerticalAlignment', 'top', ...
+    'FitBoxToText', 'on',...
+    'VerticalAlignment', 'top', ...
+    'FitBoxToText', 'on');
